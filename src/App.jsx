@@ -647,13 +647,17 @@ export default function App() {
     }
   };
 
+  // The map pin is a nice-to-have, so a lookup that errors, is blocked, or hangs
+  // returns null and lets the deal post without one rather than blocking it.
   const geocodeAddress = async (address) => {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`,
-      { headers: { "Accept-Language": "en" } }
-    );
-    const data = await res.json();
-    if (data.length > 0) return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&limit=1`,
+        { headers: { "Accept-Language": "en" }, signal: AbortSignal.timeout?.(8000) }
+      );
+      const data = await res.json();
+      if (data.length > 0) return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+    } catch (e) { console.error("Address lookup failed:", e); }
     return null;
   };
 
@@ -731,11 +735,13 @@ export default function App() {
     setPostError("");
 
     const originalDeal = editingDealId ? deals.find(d => d.id === editingDealId) : null;
-    const addressChanged = !originalDeal || (postForm.address.trim() !== (originalDeal.address || "").trim());
+    // Also retry when the saved deal has no pin, so re-saving recovers from a failed lookup.
+    const needsLookup = !originalDeal || originalDeal.lat == null ||
+      postForm.address.trim() !== (originalDeal.address || "").trim();
 
     let lat = originalDeal?.lat ?? null;
     let lng = originalDeal?.lng ?? null;
-    if (postForm.address.trim() && addressChanged) {
+    if (postForm.address.trim() && needsLookup) {
       setGeocoding(true);
       const coords = await geocodeAddress(postForm.address.trim());
       setGeocoding(false);
