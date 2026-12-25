@@ -5,6 +5,8 @@ Al: reorder, add or strike items freely; the daily agent follows your order.
 
 Status: idea, in progress, PR open, done, rejected. Size: small, medium, large.
 
+Waiting on Al: PRs #7, #8 and #9. As of 2026-12-25 they merge together without conflicts and each one's Vercel preview built successfully. The agent opens no new PRs while three are waiting.
+
 ## Open
 
 1. **Posting gets stuck when the address lookup fails** (small, bug). Status: PR open (#7)
@@ -27,23 +29,35 @@ Status: idea, in progress, PR open, done, rejected. Size: small, medium, large.
    - Helps: someone hungry right now.
    - Why: deals already store days and start and end times, but the feed can only filter by day and meal. One tap would show deals running at this moment. Needs care with deals that run past midnight, have no end time, or have no times at all.
 
-6. **Honest "nothing matches" message in the feed** (small). Status: idea
-   - Helps: someone who searched or filtered and got no results.
-   - Why: the feed then says "No deals yet. Be the first to post one!", even when there are plenty of deals outside the filter. Say nothing matches and offer a "Clear filters" button. Search could also look at the description and not only the title and restaurant.
+6. **Honest feed messages when nothing shows** (small). Status: idea
+   - Helps: someone who searched or filtered and got no results, or whose connection dropped.
+   - Why: in both cases the feed says "No deals yet" and invites them to post the first one. After a search or filter, say nothing matches and offer a "Clear filters" button. After a failed load (`fetchDeals` ignores the error), say so and offer "Try again". Search could also look at the description and not only the title and restaurant.
 
-7. **Make the map follow the feed's filters** (small). Status: idea
+7. **Load the map only when it is opened** (small, speed). Status: idea
+   - Helps: people opening the feed on a slow phone connection.
+   - Why: `App.jsx` imports `MapView` up front, so everyone downloads the Leaflet map code even if they never open the map. Load it on demand, with a short loading message and a retry if that download fails.
+
+8. **Make the map follow the feed's filters** (small). Status: idea
    - Helps: someone looking for a nearby lunch deal today.
    - Why: the map is given every deal, so the meal, day and search choices made in the feed are ignored there. Show the active filters on the map too, so nobody wonders where the other pins went.
 
-8. **Fix the outdated "Tracked locally on this device" note** (small, copy). Status: idea
+9. **"Nearest first" option in the feed** (medium). Status: idea
+   - Helps: someone on foot deciding between deals, without switching to the map and tapping pins.
+   - Why: deals with an address already store a position, but only the map uses it. Ask for location only when the option is tapped, show the distance on each card, and list deals with no position last. The location stays on the phone. Check the privacy policy wording first.
+
+10. **Tell the poster when an address can't be placed on the map** (small). Status: idea
+   - Helps: people posting a deal, and people using the map.
+   - Why: when the lookup finds nothing, the deal posts without a pin and nobody is told. An address typed without a town can also match a street somewhere else, because the first result is always used. Say when no pin was found, and show the matched place so the poster can correct it. Build on #7.
+
+11. **Fix the outdated "Tracked locally on this device" note** (small, copy). Status: idea
    - Helps: anyone checking their liked deals on the profile page.
    - Why: votes have been stored with the account since July, so the note is wrong. Good candidate for a direct fix once the build can run here.
 
-9. **Light test setup, starting with the date, time and filter helpers** (medium). Status: idea
+12. **Light test setup, starting with the date, time and filter helpers** (medium). Status: idea
    - Helps: whoever changes the code, and the safety of every later change.
    - Why: there are no tests and `src/App.jsx` is about 2,400 lines. Move the pure helpers (`fmtTime`, `timeRange`, `timeAgo`, `isStale`, `buildTree`, feed filtering) into their own file and test them. This is also the first step in splitting up `App.jsx`. Needs npm access.
 
-10. **Let anyone say a deal has ended** (medium, needs SQL). Status: idea
+13. **Let anyone say a deal has ended** (medium, needs SQL). Status: idea
    - Helps: the next person who would have made a wasted trip.
    - Why: the About page says other people can flag that a deal is over, but only the poster or a moderator can mark one expired. Everyone else only has "Still here?". Add a matching "It's over" button that shows a warning on the deal without expiring it outright.
 
