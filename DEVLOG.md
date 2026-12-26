@@ -1,5 +1,15 @@
 # Dev Log
 
+## 2026-12-23 — A new post can no longer overwrite the last deal you edited
+
+New posts and edits share one form. Opening an edit, leaving it without saving (through the nav or the browser's Back button) and tapping "+ Post" reopened the old edit, so typing a new deal and saving replaced the old one. After Cancel or Back, the new post started with the old deal's text and photos.
+
+**Changed** (`src/App.jsx`): leaving an edit through Cancel or Back, or starting a new post, now clears the edit and the form. An unsent new post is still kept as a draft. Saving an edit now shows "Deal updated!" instead of "Deal posted!".
+
+**Checked:** bundled `App.jsx` before and after the change with a standalone esbuild, a fake Supabase client and a stubbed map, then clicked through it in headless Chromium at phone size. The old code updated the existing deal; the new code created a separate one. Also checked: Cancel, Back, browser Back, tapping "+ Post" while editing, draft kept, a normal edit and a normal new post.
+
+**Not checked:** `npm ci`, `npm run lint` and `npm run build` did not run (package installs are off in the agent's environment). A few core ESLint rules passed, but not the project's own lint config. Nothing was tested against the live Supabase, and photos were not part of the browser test.
+
 ## 2026-07-05 — OWASP Top 10 security review
 
 Went through the client codebase (`src/App.jsx`, `src/MapView.jsx`, `vercel.json`, `.env.example`) against the OWASP Top 10.

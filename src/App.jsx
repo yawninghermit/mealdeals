@@ -108,6 +108,10 @@ const buildTree = (comments) => {
 };
 
 const MAX_PHOTOS = 5;
+const EMPTY_POST_FORM = {
+  title: "", restaurant: "", address: "", price: "", normalPrice: "", description: "",
+  mealTimes: [], days: [], includes: [], startTime: "", endTime: ""
+};
 const MEAL_TIMES = ["All", "Breakfast", "Lunch", "Dinner"];
 const DAYS_SHORT = ["Su","Mo","Tu","We","Th","Fr","Sa"];
 
@@ -134,10 +138,7 @@ export default function App() {
   const [commentError, setCommentError] = useState("");
   const [replyingTo, setReplyingTo] = useState(null);
   const [replyText, setReplyText] = useState("");
-  const [postForm, setPostForm] = useState({
-    title: "", restaurant: "", address: "", price: "", normalPrice: "", description: "",
-    mealTimes: [], days: [], includes: [], startTime: "", endTime: ""
-  });
+  const [postForm, setPostForm] = useState(EMPTY_POST_FORM);
   // Session-scoped, purely so the button can read "Confirmed" after a tap.
   // The authoritative timestamp and count come back from the server.
   const [confirmedDealIds, setConfirmedDealIds] = useState(() => new Set());
@@ -681,6 +682,23 @@ export default function App() {
     setScreen("post");
   };
 
+  // Editing shares the form with new posts, so leaving an edit has to clear it or the
+  // next new post would overwrite the old deal. An unsent new post is kept as a draft.
+  const discardEdit = () => {
+    if (!editingDealId) return;
+    setEditingDealId(null);
+    setPostForm(EMPTY_POST_FORM);
+    setImageItems([]);
+    setImageError(null);
+    setPostError("");
+  };
+
+  const openNewPost = () => {
+    if (!user) { setAuthModal("login"); return; }
+    discardEdit();
+    setScreen("post");
+  };
+
   const addPhotos = (files) => {
     if (files.length === 0) return;
     const room = MAX_PHOTOS - imageItems.length;
@@ -791,10 +809,8 @@ export default function App() {
         setPostError("Couldn't save — you may not have permission to edit this deal.");
       } else {
         setDeals(prev => prev.map(d => d.id === editingDealId ? mapDeal(data) : d));
-        setEditingDealId(null);
-        setPostForm({ title: "", restaurant: "", address: "", price: "", normalPrice: "", description: "", mealTimes: [], days: [], includes: [], startTime: "", endTime: "" });
-        setImageItems([]);
-        setPostSuccess(true);
+        discardEdit();
+        setPostSuccess("updated");
         setTimeout(() => { setPostSuccess(false); setScreen("deal"); }, 1800);
       }
       return;
@@ -828,8 +844,8 @@ export default function App() {
       setPostError(friendlyError(error, `Couldn't post: ${error.message}`));
     } else if (data) {
       setDeals(prev => [mapDeal(data), ...prev]);
-      setPostSuccess(true);
-      setPostForm({ title: "", restaurant: "", address: "", price: "", normalPrice: "", description: "", mealTimes: [], days: [], includes: [], startTime: "", endTime: "" });
+      setPostSuccess("posted");
+      setPostForm(EMPTY_POST_FORM);
       setImageItems([]);
       setTimeout(() => { setPostSuccess(false); setScreen("home"); }, 1800);
     }
@@ -1090,7 +1106,7 @@ export default function App() {
               {!isMobile && <button style={styles.navBtn} onClick={() => setAuthModal("signup")}>Sign up</button>}
             </>
           )}
-          <button style={styles.navBtnActive} onClick={() => user ? setScreen("post") : setAuthModal("login")}>{isMobile ? "+ Post" : "+ Post a deal"}</button>
+          <button style={styles.navBtnActive} onClick={openNewPost}>{isMobile ? "+ Post" : "+ Post a deal"}</button>
         </div>
       </div>
 
@@ -1129,7 +1145,7 @@ export default function App() {
             <div style={styles.emptyState}>
               <div style={{ fontSize: 32, marginBottom: 10 }}>🍽️</div>
               <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>No deals yet</div>
-              <div style={{ fontSize: 13 }}>Be the first to <span style={{ color: "var(--accent)", cursor: "pointer" }} onClick={() => user ? setScreen("post") : setAuthModal("login")}>post one!</span></div>
+              <div style={{ fontSize: 13 }}>Be the first to <span style={{ color: "var(--accent)", cursor: "pointer" }} onClick={openNewPost}>post one!</span></div>
             </div>
           )}
 
@@ -1549,11 +1565,11 @@ export default function App() {
       {/* POST A DEAL */}
       {screen === "post" && (
         <div style={styles.page}>
-          <button style={styles.backBtn} onClick={() => { setEditingDealId(null); setPostError(""); setScreen(editingDealId ? "deal" : "home"); }}>← Back</button>
+          <button style={styles.backBtn} onClick={() => { discardEdit(); setPostError(""); setScreen(editingDealId ? "deal" : "home"); }}>← Back</button>
           <div style={{ fontSize: 20, fontWeight: 700, color: "var(--text)", marginBottom: 4 }}>{editingDealId ? "Edit deal" : "Post a deal"}</div>
           <div style={{ fontSize: 14, color: "var(--text-muted)", marginBottom: 20 }}>{editingDealId ? "Update the details below." : "Share a deal you've found — help the community eat well for less."}</div>
 
-          {postSuccess && <div style={styles.successBanner}>{editingDealId ? "✓ Deal updated!" : "🎉 Deal posted! Taking you back..."}</div>}
+          {postSuccess && <div style={styles.successBanner}>{postSuccess === "updated" ? "✓ Deal updated!" : "🎉 Deal posted! Taking you back..."}</div>}
           {postError && <div style={{ background: "#fce8e8", border: "1px solid #e24b4a", color: "#a02020", borderRadius: 12, padding: "12px 16px", fontSize: 14, marginBottom: 16 }}>{postError}</div>}
 
           <div style={styles.formCard}>
@@ -1683,7 +1699,7 @@ export default function App() {
           </div>
 
           <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
-            <button style={{ ...styles.btn, padding: "12px 20px", fontSize: 14 }} onClick={() => { setEditingDealId(null); setPostError(""); setScreen("home"); }}>Cancel</button>
+            <button style={{ ...styles.btn, padding: "12px 20px", fontSize: 14 }} onClick={() => { discardEdit(); setPostError(""); setScreen("home"); }}>Cancel</button>
             <button style={{ ...styles.btnPrimary, flex: 1, fontSize: 15 }} onClick={handlePostDeal} disabled={geocoding || uploadingImage}>
               {uploadingImage ? "Uploading photo..." : geocoding ? "Finding location..." : editingDealId ? "Save changes →" : "Post deal →"}
             </button>
@@ -1763,7 +1779,7 @@ export default function App() {
           <div style={{ display: "flex", gap: 10, marginTop: 24, flexWrap: "wrap" }}>
             <button style={{ ...styles.btnPrimary, fontSize: 15 }} onClick={() => setScreen("home")}>Browse deals →</button>
             <button style={{ ...styles.btn, padding: "12px 20px", fontSize: 14 }}
-              onClick={() => user ? setScreen("post") : setAuthModal("login")}>
+              onClick={openNewPost}>
               Post a deal
             </button>
           </div>
