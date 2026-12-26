@@ -72,3 +72,13 @@ og:title: "Meatball Monday — MealDeals"
 og:description: "Meatball Monday at mclanahans — $4"
 ```
 Confirmed working. `og:image` correctly fell back to the site default since that particular deal has no photo. The only debugger warning was a missing optional `fb:app_id` (only needed for Facebook Insights analytics, not required for the preview card to render).
+
+## 2026-12-22 — Posting no longer gets stuck when the address lookup fails
+
+Posting a deal with an address looks it up on OpenStreetMap's Nominatim service to place the map pin. If that request failed (dropped signal, blocked, rate-limited) the error was never caught, so the button stayed on "Finding location..." and the deal was never saved.
+
+**Changed** (`src/App.jsx`): a lookup that errors, or takes longer than 8 seconds, now counts as "no location found", and the deal saves without a pin, as already happened for addresses Nominatim doesn't recognise. Re-saving a deal that has an address but no pin now retries the lookup.
+
+**Checked:** bundled `App.jsx` before and after the change with a standalone esbuild, using a fake Supabase client and a stubbed map, and submitted the post form in headless Chromium. With the lookup offline, returning an HTML 429 page, or hanging, the old code got stuck and the new code saved the deal. A normal lookup still set the pin, and re-saving a deal with no pin filled it in.
+
+**Not checked:** `npm ci`, `npm run lint` and `npm run build` could not run (no network access to npm), so the project's own build and lint rules are untested here. Nothing was tested against the live Supabase or Nominatim.
