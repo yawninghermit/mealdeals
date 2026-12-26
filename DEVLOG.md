@@ -1,5 +1,14 @@
 # Dev Log
 
+## 2026-12-26 — Activity badges
+
+Badges for posting deals (1, 10, 50, 100, 500), confirming other people's deals with "Still here?" (1, 10, 50, 200) and commenting (1, 25, 100). They show on your own profile with progress to the next one, the best of each appear next to the poster's name on a deal, and a pop-up appears when one is earned.
+
+**How** (`src/badges.js`, `src/Badges.jsx`, `src/App.jsx`): badges are worked out from rows that already exist, so nothing is stored and no SQL is needed. Confirming your own deal doesn't count. Deleting a deal or comment lowers the count.
+
+**New on the deal page:** the poster's display name is now public, as it already was on comments.
+
+**Checked:** in headless Chromium with a fake database: badge shelf, poster line, pop-ups for the first confirmation and tenth post, no repeat pop-up on a second confirmation. **Not checked:** lint, or against the real database.
 ## 2026-12-26 — Database rules tightened, "Still here?" switched on
 
 Applied `supabase/lock_down_and_confirmations.sql` to the live database. Vote counts, the verified badge and confirmations can no longer be set from the browser, new profiles are always plain users, and deal photos only upload to the uploader's own folder. It also adds the missing setup behind "Still here?", replacing `add_deal_confirmations.sql`.
