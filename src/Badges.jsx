@@ -46,7 +46,7 @@ export function BadgeToast({ badge, onClose }) {
         display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, cursor: "pointer",
         background: "var(--surface)", border: "2px solid var(--accent)", boxShadow: "0 8px 30px rgba(0,0,0,0.25)" }}>
       <span style={{ fontSize: 32 }}>{badge.icon}</span>
-      <span>
+      <span style={{ textAlign: "left" }}>
         <span style={{ display: "block", fontSize: 12, color: "var(--text-muted)" }}>New badge earned!</span>
         <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: "var(--text)" }}>{badge.name}</span>
         <span style={{ display: "block", fontSize: 12, color: "var(--text-muted)" }}>{badge.text}</span>
