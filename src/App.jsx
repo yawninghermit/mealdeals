@@ -1,6 +1,8 @@
 import { Fragment, useState, useEffect, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
 import MapView from "./MapView";
+import { BadgeShelf, BadgeToast, TopBadges } from "./Badges";
+import { fetchBadgeCounts, newlyEarned } from "./badges";
 
 const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
@@ -145,6 +147,8 @@ export default function App() {
   // Session-scoped, purely so the button can read "Confirmed" after a tap.
   // The authoritative timestamp and count come back from the server.
   const [confirmedDealIds, setConfirmedDealIds] = useState(() => new Set());
+  const [badgeCountsById, setBadgeCountsById] = useState({});
+  const [badgeToast, setBadgeToast] = useState(null);
   // One entry per photo: { file } for a pending upload, { url } for one already stored.
   const [imageItems, setImageItems] = useState([]);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -322,6 +326,29 @@ export default function App() {
       setAvatarError(null);
     }
   }, [screen, profile?.display_name]);
+
+  const loadBadges = async (userId) => {
+    if (!userId) return null;
+    const counts = await fetchBadgeCounts(supabase, userId);
+    if (counts) setBadgeCountsById(prev => ({ ...prev, [userId]: counts }));
+    return counts;
+  };
+
+  // Call after an action that can earn a badge. `track` is the count that just went up
+  // by one, so the total before it is known without a second round of lookups.
+  const celebrateNewBadge = async (track) => {
+    const after = await loadBadges(user?.id);
+    if (!after) return;
+    const [badge] = newlyEarned({ ...after, [track]: after[track] - 1 }, after);
+    if (badge) {
+      setBadgeToast(badge);
+      setTimeout(() => setBadgeToast(null), 5000);
+    }
+  };
+
+  const posterId = screen === "deal" ? deals.find(d => d.id === selectedDeal)?.user_id : null;
+  useEffect(() => { loadBadges(posterId); }, [posterId]);
+  useEffect(() => { if (screen === "profile") loadBadges(user?.id); }, [screen, user?.id]);
 
   const handleShare = async (deal) => {
     const url = `${window.location.origin}${window.location.pathname}?deal=${deal.id}`;
@@ -600,6 +627,10 @@ export default function App() {
       : d));
     setConfirmedDealIds(prev => new Set(prev).add(deal.id));
 
+    // Re-confirming a deal from an earlier visit doesn't add to the count.
+    const { count: earlier } = await supabase.from("deal_confirmations")
+      .select("deal_id", { count: "exact", head: true }).eq("user_id", user.id).eq("deal_id", deal.id);
+    const firstConfirm = earlier === 0;
     const { error } = await supabase.rpc("confirm_deal", { p_deal_id: deal.id });
     if (error) {
       setDeals(prevDeals);
@@ -608,6 +639,8 @@ export default function App() {
         if (!alreadyConfirmed) next.delete(deal.id);
         return next;
       });
+    } else if (firstConfirm && deal.user_id !== user.id) {
+      celebrateNewBadge("checked");
     }
   };
 
@@ -639,6 +672,7 @@ export default function App() {
       setDeals(prev => prev.map(d =>
         d.id === dealId ? { ...d, comments: [...d.comments, { ...data, user: data.username, votes: 0 }] } : d
       ));
+      celebrateNewBadge("commented");
     }
   };
 
@@ -848,6 +882,7 @@ export default function App() {
     } else if (data) {
       setDeals(prev => [mapDeal(data), ...prev]);
       setPostSuccess("posted");
+      celebrateNewBadge("posted");
       setPostForm(EMPTY_POST_FORM);
       setImageItems([]);
       setTimeout(() => { setPostSuccess(false); setScreen("home"); }, 1800);
@@ -1222,6 +1257,12 @@ export default function App() {
             </div>
           </div>
 
+          {/* Badges */}
+          <div style={{ marginBottom: 28 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", marginBottom: 10 }}>🏆 Your badges</div>
+            <BadgeShelf counts={badgeCountsById[user.id]} />
+          </div>
+
           {/* Email */}
           <div style={{ marginBottom: 16 }}>
             <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 4 }}>Email</div>
@@ -1332,6 +1373,8 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <BadgeToast badge={badgeToast} onClose={() => setBadgeToast(null)} />
 
       {/* REPORTS (moderator-only) */}
       {screen === "reports" && role === "moderator" && (
@@ -1502,6 +1545,11 @@ export default function App() {
                 {openDeal.created_at && (
                   <div style={styles.postedRow}>
                     Posted {fullDate(openDeal.created_at)} · {timeAgo(openDeal.created_at)}
+                  </div>
+                )}
+                {openDeal.user_id && (
+                  <div style={{ ...styles.postedRow, marginTop: 4 }}>
+                    by {nameFor(openDeal.user_id, profilesById)}<TopBadges counts={badgeCountsById[openDeal.user_id]} />
                   </div>
                 )}
                 {!openDeal.expiredAt && (
