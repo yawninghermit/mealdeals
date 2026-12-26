@@ -1,5 +1,11 @@
 # Dev Log
 
+## 2026-12-26 — Database rules tightened, "Still here?" switched on
+
+Applied `supabase/lock_down_and_confirmations.sql` to the live database. Vote counts, the verified badge and confirmations can no longer be set from the browser, new profiles are always plain users, and deal photos only upload to the uploader's own folder. It also adds the missing setup behind "Still here?", replacing `add_deal_confirmations.sql`.
+
+**Checked:** each rule was tried as a signed-in test user inside a transaction that was rolled back. **Not checked:** clicking through the live site.
+
 ## 2026-12-23 — A new post can no longer overwrite the last deal you edited
 
 New posts and edits share one form. Opening an edit, leaving it without saving (through the nav or the browser's Back button) and tapping "+ Post" reopened the old edit, so typing a new deal and saving replaced the old one. After Cancel or Back, the new post started with the old deal's text and photos.
