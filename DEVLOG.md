@@ -9,6 +9,11 @@ Badges for posting deals (1, 10, 50, 100, 500), confirming other people's deals 
 **New on the deal page:** the poster's display name is now public, as it already was on comments.
 
 **Checked:** in headless Chromium with a fake database: badge shelf, poster line, pop-ups for the first confirmation and tenth post, no repeat pop-up on a second confirmation. **Not checked:** lint, or against the real database.
+## 2026-12-26 — Database rules tightened, "Still here?" switched on
+
+Applied `supabase/lock_down_and_confirmations.sql` to the live database. Vote counts, the verified badge and confirmations can no longer be set from the browser, new profiles are always plain users, and deal photos only upload to the uploader's own folder. It also adds the missing setup behind "Still here?", replacing `add_deal_confirmations.sql`.
+
+**Checked:** each rule was tried as a signed-in test user inside a transaction that was rolled back. **Not checked:** clicking through the live site.
 
 ## 2026-12-23 — A new post can no longer overwrite the last deal you edited
 
