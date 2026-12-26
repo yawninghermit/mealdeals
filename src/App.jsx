@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
 import MapView from "./MapView";
 
@@ -81,6 +81,9 @@ const daysSince = (ts) => (ts ? (Date.now() - new Date(ts)) / 86400000 : Infinit
 // A confirmation is stronger evidence than the post date, so it wins when present.
 const freshnessAt = (deal) => deal.lastConfirmedAt || deal.created_at;
 const isStale = (deal) => !deal.expiredAt && daysSince(freshnessAt(deal)) > STALE_AFTER_DAYS;
+
+// Dead deals stay findable, but never ahead of one you could go to now.
+const expiredLast = (deals) => [...deals.filter(d => !d.expiredAt), ...deals.filter(d => d.expiredAt)];
 
 const friendlyError = (error, fallback) => {
   const msg = error?.message || "";
@@ -863,13 +866,14 @@ export default function App() {
     }));
   };
 
-  const filteredDeals = deals.filter(d => {
+  const filteredDeals = expiredLast(deals.filter(d => {
     if (mealFilter !== "All" && !(d.mealTimes || []).includes(mealFilter)) return false;
     if (dayFilter.length > 0 && d.days && d.days.length > 0 && !d.days.some(day => dayFilter.includes(day))) return false;
     if (searchQuery && !d.title.toLowerCase().includes(searchQuery.toLowerCase()) &&
         !d.restaurant.toLowerCase().includes(searchQuery.toLowerCase())) return false;
     return true;
-  });
+  }));
+  const firstExpiredId = filteredDeals.find(d => d.expiredAt)?.id;
 
   const openDeal = deals.find(d => d.id === selectedDeal);
 
@@ -1150,12 +1154,15 @@ export default function App() {
           )}
 
           {!loading && filteredDeals.map(deal => (
-            <DealCard key={deal.id} deal={deal} styles={styles} votedDeals={votedDeals}
-              onVote={handleVote} onClick={() => { setSelectedDeal(deal.id); setScreen("deal"); }}
-              canDelete={role === "moderator" || deal.user_id === user?.id}
-              onDelete={handleDeleteDeal}
-              isSaved={savedDealIds.has(deal.id)}
-              onToggleSave={toggleSaveDeal} />
+            <Fragment key={deal.id}>
+              {deal.id === firstExpiredId && <div style={{ ...styles.sectionLabel, marginTop: 24 }}>No longer running</div>}
+              <DealCard deal={deal} styles={styles} votedDeals={votedDeals}
+                onVote={handleVote} onClick={() => { setSelectedDeal(deal.id); setScreen("deal"); }}
+                canDelete={role === "moderator" || deal.user_id === user?.id}
+                onDelete={handleDeleteDeal}
+                isSaved={savedDealIds.has(deal.id)}
+                onToggleSave={toggleSaveDeal} />
+            </Fragment>
           ))}
         </div>
       )}
@@ -1179,7 +1186,7 @@ export default function App() {
               <div style={{ fontSize: 13 }}>Tap the star on any deal to save it for later.</div>
             </div>
           ) : (
-            deals.filter(d => savedDealIds.has(d.id)).map(deal => (
+            expiredLast(deals.filter(d => savedDealIds.has(d.id))).map(deal => (
               <DealCard key={deal.id} deal={deal} styles={styles} votedDeals={votedDeals}
                 onVote={handleVote} onClick={() => { setSelectedDeal(deal.id); setScreen("deal"); }}
                 canDelete={role === "moderator" || deal.user_id === user?.id}

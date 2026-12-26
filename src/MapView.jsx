@@ -85,14 +85,20 @@ export default function MapView({ deals, onDealClick }) {
           </>
         )}
         {dealsWithLocation.map(deal => (
-          <Marker key={deal.id} position={[deal.lat, deal.lng]} icon={dealIcon}>
+          <Marker key={deal.id} position={[deal.lat, deal.lng]} icon={dealIcon}
+            opacity={deal.expiredAt ? 0.45 : 1} zIndexOffset={deal.expiredAt ? -1000 : 0}>
             <Popup>
               <div style={{ minWidth: 170, fontFamily: "'DM Sans', sans-serif" }}>
                 <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 3, lineHeight: 1.3 }}>{deal.title}</div>
                 <div style={{ fontSize: 12, color: "#6b6560", marginBottom: 8 }}>{deal.restaurant}</div>
+                {deal.expiredAt && (
+                  <div style={{ fontSize: 12, fontWeight: 700, color: "#a32d2d", marginBottom: 8 }}>
+                    🚩 Expired {new Date(deal.expiredAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                  </div>
+                )}
                 <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 8 }}>
                   <span style={{ background: "#eaf3de", border: "1px solid #97c459", color: "#3b6d11", fontSize: 12, fontWeight: 700, padding: "2px 8px", borderRadius: 20 }}>{deal.price}</span>
-                  <span style={{ fontSize: 11, color: "#a09a93" }}>{deal.mealTime}</span>
+                  <span style={{ fontSize: 11, color: "#a09a93" }}>{(deal.mealTimes || []).join(", ")}</span>
                 </div>
                 <button
                   onClick={() => onDealClick(deal.id)}

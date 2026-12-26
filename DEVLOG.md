@@ -41,6 +41,16 @@ Went through the client codebase (`src/App.jsx`, `src/MapView.jsx`, `vercel.json
 
 npm audit run during the review: 0 vulnerabilities in production dependencies.
 
+## 2026-12-24 — Expired deals no longer sit above live ones
+
+The feed sorted by votes only, so a popular deal stayed on top after it expired, and the map showed expired deals with the same pin as live ones.
+
+**Changed** (`src/App.jsx`, `src/MapView.jsx`): expired deals now come after live ones in the feed (under a "No longer running" heading) and on the Saved page. Vote order is unchanged within each group. On the map, expired deals get a faded pin that sits behind live ones, and an "Expired <date>" line in the popup. The popup's meal time was always blank because it read a field that doesn't exist; it now lists the deal's meal times.
+
+**Checked:** bundled the app before and after the change with a standalone esbuild and a fake Supabase client, then compared the feed, a meal filter that matches only expired deals, the Saved page and the map in headless Chromium at phone size.
+
+**Not checked:** `npm ci`, `npm run lint` and `npm run build` did not run (package installs are off in the agent's environment). The map was tested with a stand-in for Leaflet, so how the faded pins look on a real map is unchecked. Nothing was tested against the live Supabase.
+
 ## 2026-07-06 — Fixed deal_votes type mismatch, wired up cast_vote client-side
 
 The `security_review_fixes.sql` migration initially failed: `deal_votes.deal_id` was declared `bigint`, but `deals.id` is actually `uuid`. Fixed the column and the `cast_vote(p_deal_id, ...)` parameter to `uuid` (commit `b8c9463`). Migration applied successfully after that.
