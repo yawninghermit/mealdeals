@@ -1,14 +1,25 @@
 # Dev Log
 
+## 2026-12-27 — One tap, one post, and the form says what's missing
+
+"Post deal" stayed active while the deal was saving, so quick taps posted it several times. Tapping it with a required field empty did nothing, and save errors appeared at the top of a long form, out of sight of the button.
+
+**Changed** (`src/App.jsx`): the button locks from the first tap until the save ends and shows "Saving...", then "Posted!". Missing fields are named next to the button, save errors moved there too, and a failed photo upload now says the deal was not saved. Fields holding only spaces, or a price of only "$", count as empty.
+
+**Checked:** bundled `App.jsx` before and after with a standalone esbuild and a fake database, then clicked through it in headless Chromium at phone size. Three quick taps saved three deals before and one after; the same for edits. Also checked: a second new deal, a failed save and retry, and a failed photo upload.
+
+**Not checked:** `npm run lint` (packages could not be installed; a few core ESLint rules showed no new errors), a successful photo upload, and the live database. The project build ran only on Vercel.
+
 ## 2026-12-26 — Activity badges
 
 Badges for posting deals (1, 10, 50, 100, 500), confirming other people's deals with "Still here?" (1, 10, 50, 200) and commenting (1, 25, 100). They show on your own profile with progress to the next one, the best of each appear next to the poster's name on a deal, and a pop-up appears when one is earned.
 
-**How** (`src/badges.js`, `src/Badges.jsx`, `src/App.jsx`): badges are worked out from rows that already exist, so nothing is stored and no SQL is needed. Confirming your own deal doesn't count. Deleting a deal or comment lowers the count.
+**How** (`src/badgeRules.js`, `src/Badges.jsx`, `src/App.jsx`): badges are worked out from rows that already exist, so nothing is stored and no SQL is needed. Confirming your own deal doesn't count. Deleting a deal or comment lowers the count.
 
 **New on the deal page:** the poster's display name is now public, as it already was on comments.
 
 **Checked:** in headless Chromium with a fake database: badge shelf, poster line, pop-ups for the first confirmation and tenth post, no repeat pop-up on a second confirmation. **Not checked:** lint, or against the real database.
+
 ## 2026-12-26 — Database rules tightened, "Still here?" switched on
 
 Applied `supabase/lock_down_and_confirmations.sql` to the live database. Vote counts, the verified badge and confirmations can no longer be set from the browser, new profiles are always plain users, and deal photos only upload to the uploader's own folder. It also adds the missing setup behind "Still here?", replacing `add_deal_confirmations.sql`.

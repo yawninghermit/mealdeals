@@ -1,4 +1,4 @@
-import { BADGE_TRACKS, topBadges } from "./badges";
+import { BADGE_TRACKS, topBadges } from "./badgeRules";
 
 export function BadgeShelf({ counts }) {
   if (!counts) return <div style={{ fontSize: 13, color: "var(--text-faint)" }}>Loading badges...</div>;
