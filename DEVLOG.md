@@ -1,5 +1,15 @@
 # Dev Log
 
+## 2026-12-27 — One tap, one post, and the form says what's missing
+
+"Post deal" stayed active while the deal was saving, so quick taps posted it several times. Tapping it with a required field empty did nothing, and save errors appeared at the top of a long form, out of sight of the button.
+
+**Changed** (`src/App.jsx`): the button locks from the first tap until the save ends and shows "Saving...", then "Posted!". Missing fields are named next to the button, save errors moved there too, and a failed photo upload now says the deal was not saved. Fields holding only spaces, or a price of only "$", count as empty.
+
+**Checked:** bundled `App.jsx` before and after with a standalone esbuild and a fake database, then clicked through it in headless Chromium at phone size. Three quick taps saved three deals before and one after; the same for edits. Also checked: a second new deal, a failed save and retry, and a failed photo upload.
+
+**Not checked:** `npm run lint` (packages could not be installed; a few core ESLint rules showed no new errors), a successful photo upload, and the live database. The project build ran only on Vercel.
+
 ## 2026-12-26 — Database rules tightened, "Still here?" switched on
 
 Applied `supabase/lock_down_and_confirmations.sql` to the live database. Vote counts, the verified badge and confirmations can no longer be set from the browser, new profiles are always plain users, and deal photos only upload to the uploader's own folder. It also adds the missing setup behind "Still here?", replacing `add_deal_confirmations.sql`.

@@ -162,6 +162,8 @@ export default function App() {
   const [geocoding, setGeocoding] = useState(false);
   const [postSuccess, setPostSuccess] = useState(false);
   const [postError, setPostError] = useState("");
+  const [savingPost, setSavingPost] = useState(false);
+  const savingPostRef = useRef(false); // state updates too late to stop a quick second tap
   const [editingDealId, setEditingDealId] = useState(null);
 
   // Reporting state
@@ -752,9 +754,28 @@ export default function App() {
 
   const handlePostDeal = async () => {
     if (!user) { setAuthModal("login"); return; }
-    if (!postForm.title || !postForm.restaurant || !postForm.price) return;
+    if (savingPostRef.current || postSuccess) return;
+    const missing = [
+      !postForm.restaurant?.trim() && "restaurant name",
+      !postForm.title?.trim() && "deal title",
+      !postForm.price?.replace("$", "").trim() && "deal price",
+    ].filter(Boolean);
+    if (missing.length > 0) {
+      setPostError(`Still needed: ${missing.join(", ")}.`);
+      return;
+    }
     setPostError("");
+    savingPostRef.current = true;
+    setSavingPost(true);
+    try {
+      await savePost();
+    } finally {
+      savingPostRef.current = false;
+      setSavingPost(false);
+    }
+  };
 
+  const savePost = async () => {
     const originalDeal = editingDealId ? deals.find(d => d.id === editingDealId) : null;
     // Also retry when the saved deal has no pin, so re-saving recovers from a failed lookup.
     const needsLookup = !originalDeal || originalDeal.lat == null ||
@@ -778,7 +799,10 @@ export default function App() {
     for (const item of imageItems) {
       if (item.url) { imageUrls.push(item.url); continue; }
       const uploaded = await uploadDealImage(item.file);
-      if (!uploaded) return;
+      if (!uploaded) {
+        setPostError("Not saved: a photo couldn't be uploaded. See the message under Photos, or remove it and try again.");
+        return;
+      }
       imageUrls.push(uploaded);
     }
     const imageUrl = imageUrls[0] ?? null;
@@ -1577,7 +1601,6 @@ export default function App() {
           <div style={{ fontSize: 14, color: "var(--text-muted)", marginBottom: 20 }}>{editingDealId ? "Update the details below." : "Share a deal you've found — help the community eat well for less."}</div>
 
           {postSuccess && <div style={styles.successBanner}>{postSuccess === "updated" ? "✓ Deal updated!" : "🎉 Deal posted! Taking you back..."}</div>}
-          {postError && <div style={{ background: "#fce8e8", border: "1px solid #e24b4a", color: "#a02020", borderRadius: 12, padding: "12px 16px", fontSize: 14, marginBottom: 16 }}>{postError}</div>}
 
           <div style={styles.formCard}>
             <div style={styles.sectionLabel}>Restaurant info</div>
@@ -1705,10 +1728,11 @@ export default function App() {
             <div style={{ fontSize: 12, color: "var(--text-faint)" }}>Leave the end time blank for deals that run until they sell out.</div>
           </div>
 
+          {postError && <div role="alert" style={{ background: "#fce8e8", border: "1px solid #e24b4a", color: "#a02020", borderRadius: 12, padding: "12px 16px", fontSize: 14, marginBottom: 16 }}>{postError}</div>}
           <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
             <button style={{ ...styles.btn, padding: "12px 20px", fontSize: 14 }} onClick={() => { discardEdit(); setPostError(""); setScreen("home"); }}>Cancel</button>
-            <button style={{ ...styles.btnPrimary, flex: 1, fontSize: 15 }} onClick={handlePostDeal} disabled={geocoding || uploadingImage}>
-              {uploadingImage ? "Uploading photo..." : geocoding ? "Finding location..." : editingDealId ? "Save changes →" : "Post deal →"}
+            <button style={{ ...styles.btnPrimary, flex: 1, fontSize: 15, opacity: savingPost ? 0.6 : 1 }} onClick={handlePostDeal} disabled={savingPost || !!postSuccess}>
+              {postSuccess ? (postSuccess === "updated" ? "✓ Updated!" : "✓ Posted!") : uploadingImage ? "Uploading photo..." : geocoding ? "Finding location..." : savingPost ? "Saving..." : editingDealId ? "Save changes →" : "Post deal →"}
             </button>
           </div>
         </div>
