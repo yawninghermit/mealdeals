@@ -9,9 +9,9 @@ Waiting on Al: nothing.
 
 ## Open
 
-1. **Stop turning "50% off" into "$50% off"** (small, bug). Status: idea
-   - Helps: people posting percent-off or 2-for-1 deals, and everyone reading them.
-   - Why: the price box suggests "50% off" as an example but puts "$" in front of anything typed (reproduced 2026-12-26). Add the "$" only when leaving the box, and only if the text is a plain number. Good candidate for a direct fix.
+1. **Show which days a deal runs on its feed card** (small). Status: idea
+   - Helps: anyone scanning the feed for somewhere to eat today.
+   - Why: the card shows the hours but not the days, and since August the feed starts on "All days". A Tuesday-only deal looks the same as a daily one until you open it. Add a short "Tue" or "Mon–Fri" next to the time, and make it stand out when the deal runs today.
 
 2. **Offer to share the deal right after posting it** (small). Status: idea
    - Helps: the person who just posted, and the friends they would send it to.
@@ -61,16 +61,21 @@ Waiting on Al: nothing.
    - Helps: anyone checking their liked deals on the profile page.
    - Why: votes have been stored with the account since July, so the note is wrong. Good candidate for a direct fix.
 
-14. **Light test setup, starting with the date, time and filter helpers** (medium). Status: idea
-   - Helps: whoever changes the code, and the safety of every later change.
-   - Why: there are no tests and `src/App.jsx` is about 2,400 lines. Move the pure helpers (`fmtTime`, `timeRange`, `timeAgo`, `isStale`, `buildTree`, feed filtering) into their own file and test them. This is also the first step in splitting up `App.jsx`. Needs npm access.
+14. **Make the form and feed work with a screen reader and keyboard** (small to medium). Status: idea
+   - Helps: people who use a screen reader or a keyboard, and anyone who taps a field's label.
+   - Why: no label in the app is linked to its box, and day circles, the save star, the photo picker and the feed cards are plain elements that a keyboard can't reach. Start with the post form. Good candidate for direct fixes, one screen at a time.
 
-15. **Let anyone say a deal has ended** (medium, needs SQL). Status: idea
+15. **Move the date, time and filter helpers out of `App.jsx` and test them** (medium). Status: idea
+   - Helps: whoever changes the code, and the safety of every later change.
+   - Why: `src/App.jsx` is about 2,500 lines. The first tests (`src/price.test.js`, run with `node --test`, no packages needed) arrived on 2026-12-28. Do the same for `fmtTime`, `timeRange`, `timeAgo`, `isStale`, `buildTree` and feed filtering. This is also the first step in splitting up `App.jsx`.
+
+16. **Let anyone say a deal has ended** (medium, needs SQL). Status: idea
    - Helps: the next person who would have made a wasted trip.
    - Why: the About page says other people can flag that a deal is over, but only the poster or a moderator can mark one expired. Everyone else only has "Still here?". Add a matching "It's over" button that shows a warning on the deal without expiring it outright.
 
 ## Done
 
+- 2026-12-28: "50% off" no longer turns into "$50% off" (#12)
 - 2026-12-27: Activity badges (#10)
 - 2026-12-27: One tap, one post, and say what's missing (#11)
 - 2026-12-26: Expired deals listed after live ones and marked on the map (#9)
