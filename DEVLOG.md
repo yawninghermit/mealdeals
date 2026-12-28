@@ -1,5 +1,15 @@
 # Dev Log
 
+## 2026-12-28 — "50% off" no longer turns into "$50% off"
+
+The deal price box suggested "50% off" as an example but put "$" in front of anything typed, so percent-off and 2-for-1 deals were saved with a price that made no sense.
+
+**Changed** (`src/price.js`, `src/App.jsx`): the box now leaves text alone while you type. On leaving it, and again on saving, a "$" is added only to a plain amount such as "7", "1/slice" or "6 each". Deals saved earlier as "$50% off" or "$BOGO" now show without the "$"; the stored text changes only if the deal is edited and saved. An old "$2 for 1" stays as it is, because it could mean two dollars.
+
+**Checked:** 22 small tests (`node --test`, no packages needed), the first in this repo. Also bundled `App.jsx` before and after with a standalone esbuild and a fake database, then posted and edited deals in headless Chromium at phone size, including saving without leaving the price box first.
+
+**Not checked:** `npm ci` and `npm run lint` (packages could not be installed), and the live database. The project build ran only on Vercel. Link previews in chat apps come from `middleware.js`, which was not changed, so they still show the stored text of older deals.
+
 ## 2026-12-27 — One tap, one post, and the form says what's missing
 
 "Post deal" stayed active while the deal was saving, so quick taps posted it several times. Tapping it with a required field empty did nothing, and save errors appeared at the top of a long form, out of sight of the button.
