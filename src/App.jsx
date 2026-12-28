@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import MapView from "./MapView";
 import { BadgeShelf, BadgeToast, TopBadges } from "./Badges";
 import { fetchBadgeCounts, newlyEarned } from "./badgeRules";
+import { tidyPrice } from "./price";
 
 const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
@@ -12,6 +13,7 @@ const supabase = createClient(
 const mapDeal = (d) => ({
   ...d,
   mealTimes: d.meal_times || [],
+  price: tidyPrice(d.price),
   normalPrice: d.normal_price,
   expiredAt: d.expired_at,
   imageUrl: d.image_url ?? null,
@@ -847,7 +849,7 @@ export default function App() {
         .update({
           title: postForm.title,
           restaurant: postForm.restaurant,
-          price: postForm.price,
+          price: tidyPrice(postForm.price),
           description: postForm.description,
           meal_times: postForm.mealTimes,
           days: postForm.days,
@@ -882,7 +884,7 @@ export default function App() {
       .insert({
         title: postForm.title,
         restaurant: postForm.restaurant,
-        price: postForm.price,
+        price: tidyPrice(postForm.price),
         description: postForm.description,
         meal_times: postForm.mealTimes,
         days: postForm.days,
@@ -1675,7 +1677,9 @@ export default function App() {
             <div style={styles.row2}>
               <div style={styles.field}>
                 <label style={styles.label}>Deal price *</label>
-                <input style={styles.textInput} placeholder="e.g. $7, $1/slice, 50% off" value={postForm.price} onChange={e => { const v = e.target.value; setPostForm(p => ({ ...p, price: v && !v.startsWith("$") ? "$" + v : v })); }} />
+                <input style={styles.textInput} placeholder="e.g. $7, $1/slice, 50% off" value={postForm.price}
+                  onChange={e => setPostForm(p => ({ ...p, price: e.target.value }))}
+                  onBlur={() => setPostForm(p => ({ ...p, price: tidyPrice(p.price) }))} />
               </div>
               <div style={styles.field}>
                 <label style={styles.label}>Normal price <span style={{ color: "var(--text-faint)", fontWeight: 400 }}>(optional)</span></label>
