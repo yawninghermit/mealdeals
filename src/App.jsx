@@ -4,6 +4,7 @@ import MapView from "./MapView";
 import { BadgeShelf, BadgeToast, TopBadges } from "./Badges";
 import { fetchBadgeCounts, newlyEarned } from "./badgeRules";
 import { tidyPrice } from "./price";
+import { DAYS_SHORT, daysLabel, runsToday } from "./days";
 
 const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
@@ -120,7 +121,6 @@ const EMPTY_POST_FORM = {
   mealTimes: [], days: [], includes: [], startTime: "", endTime: ""
 };
 const MEAL_TIMES = ["All", "Breakfast", "Lunch", "Dinner"];
-const DAYS_SHORT = ["Su","Mo","Tu","We","Th","Fr","Sa"];
 
 export default function App() {
   const isMobile = useIsMobile();
@@ -974,6 +974,7 @@ export default function App() {
     confirmBox: { display: "flex", alignItems: "center", gap: 12, marginTop: 12, padding: "12px 14px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: 12 },
     staleBadge: { background: "#fff6e5", border: "1px solid #e0a52e", color: "#8a5d00", fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 20, whiteSpace: "nowrap" },
     metaRow: { display: "flex", gap: 12, fontSize: 12, color: "var(--text-faint)", alignItems: "center", flexWrap: "wrap" },
+    runsToday: { color: "#3b6d11", fontWeight: 700 },
     verified: { color: "#1d9e75", fontWeight: 600, fontSize: 11 },
     divider: { borderTop: "1px solid var(--border)", marginTop: 12, paddingTop: 12 },
     commentToggle: { fontSize: 13, color: "var(--text-muted)", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 },
@@ -2390,6 +2391,8 @@ function CommentNode({ node, dealId, user, role, profilesById, replyingTo, setRe
 
 function DealCard({ deal, styles, votedDeals, onVote, onClick, canDelete, onDelete, isSaved, onToggleSave }) {
   const [showComments, setShowComments] = useState(false);
+  const days = daysLabel(deal.days);
+  const today = runsToday(deal);
   return (
     <div style={styles.card} onClick={onClick}>
       <div style={styles.cardHeader}>
@@ -2434,6 +2437,7 @@ function DealCard({ deal, styles, votedDeals, onVote, onClick, canDelete, onDele
             <div style={{ ...styles.desc, ...styles.descClamp }}>{deal.description}</div>
           )}
           <div style={styles.metaRow}>
+            {days && <span style={today ? styles.runsToday : undefined}>📅 {days}{today && days !== "Every day" ? " · Today" : ""}</span>}
             {timeRange(deal) && <span>🕐 {timeRange(deal)}</span>}
             {deal.lastConfirmedAt ? (
               <span style={{ color: "var(--accent-dark)", fontWeight: 600 }}
