@@ -13,6 +13,10 @@ const supabase = createClient(
 
 const mapDeal = (d) => ({
   ...d,
+  // These can be empty in the database, and the screens below expect text and lists.
+  restaurant: d.restaurant || "",
+  days: d.days || [],
+  includes: d.includes || [],
   mealTimes: d.meal_times || [],
   price: tidyPrice(d.price),
   normalPrice: d.normal_price,
