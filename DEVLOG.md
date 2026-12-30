@@ -1,5 +1,15 @@
 # Dev Log
 
+## 2026-12-30 — A deal with blank fields no longer takes down the page
+
+Opening a deal with no days or no extras saved crashed the whole app, including from a shared link. One deal with no restaurant name did the same to the feed as soon as anyone typed in the search box.
+
+**Changed** (`src/App.jsx`): `mapDeal` now turns a missing restaurant into empty text, and missing days or extras into empty lists. Nothing stored is changed.
+
+**Checked:** bundled `App.jsx` before and after with a standalone esbuild and a fake database, then opened, searched and edited such deals in headless Chromium at phone size. All of them crashed before and worked after; a complete deal behaved the same in both.
+
+**Not checked:** `npm ci` and `npm run lint` (packages could not be installed), and whether any live deal has these blanks. The project build ran only on Vercel.
+
 ## 2026-12-28 — "50% off" no longer turns into "$50% off"
 
 The deal price box suggested "50% off" as an example but put "$" in front of anything typed, so percent-off and 2-for-1 deals were saved with a price that made no sense.
