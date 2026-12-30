@@ -13,65 +13,65 @@ Waiting on Al: **Show which days a deal runs on its feed card** (yes or no on th
    - Helps: anyone scanning the feed for somewhere to eat today.
    - Why: the card shows the hours but not the days, and since August the feed starts on "All days". A Tuesday-only deal looks the same as a daily one until you open it. Add a short "Tue" or "Mon–Fri" next to the time, and make it stand out when the deal runs today.
 
-2. **Don't blank the page when a deal has no days or extras saved** (small). Status: idea
-   - Helps: anyone opening an older deal, or following a shared link to one.
-   - Why: the deal page assumes `days` and `includes` are always lists. If either is empty in the database, opening that deal crashes the whole app (reproduced with a fake deal 2026-12-29; not known whether any live deal is affected). Default both to an empty list in `mapDeal`. Good candidate for a direct fix.
+2. **Line up text on cards and the post form** (small, design). Status: idea
+   - Helps: anyone scanning the feed or posting a deal on a phone.
+   - Why: the page centres text by default (`index.css`), so on cards the restaurant name and description float in the middle while the title starts at the left. The post form's headings and labels are centred above left-aligned boxes too (seen 2026-12-30). Left-align both and check the deal page. Good candidate for a direct fix.
 
-3. **Line up the restaurant name with the deal title** (small, design). Status: idea
-   - Helps: anyone scanning the feed on a phone.
-   - Why: the page centres text by default (`index.css`), so on cards the restaurant name floats in the middle while the title below it starts at the left. Left-align the card and check the deal page for the same thing. Good candidate for a direct fix.
-
-4. **Offer to share the deal right after posting it** (small). Status: idea
+3. **Offer to share the deal right after posting it** (small). Status: idea
    - Helps: the person who just posted, and the friends they would send it to.
    - Why: after posting, the app returns to the feed. The Share button only exists on the deal page, so the poster has to find their deal and open it first. Take them to their new deal, with a "Share it" prompt at the top.
 
-5. **Keep your place in the feed** (small). Status: idea
+4. **Keep your place in the feed** (small). Status: idea
    - Helps: anyone scrolling through deals on a phone and opening a few.
    - Why: opening a deal far down the feed and tapping "Back to deals" returns to the top, so you have to find your place again. The deal page can also open already scrolled partway down (both reproduced 2026-12-26). Open deals at the top and restore the feed position on return, including with the phone's back button.
 
-6. **Don't lose a half-written deal on reload** (small). Status: idea
+5. **Don't lose a half-written deal on reload** (small). Status: idea
    - Helps: anyone posting from a phone.
    - Why: the form lives only in memory, so a refresh, or the phone closing the tab while the camera is open, wipes it. Keep the text (not the photos) in the browser until the deal is posted or cancelled. Check the privacy policy wording first, since it describes what is stored on the device.
 
-7. **Shrink deal photos before upload** (small, speed). Status: idea
+6. **Shrink deal photos before upload** (small, speed). Status: idea
    - Helps: people browsing on mobile data, and people posting on a weak signal.
    - Why: deal photos upload at full size (up to 8 MB each, 5 per deal) and the feed loads that same file into a phone-width card. Profile pictures are already resized in the browser (`downscaleAvatar`), so the same helper can be reused.
 
-8. **"On now" filter** (small). Status: idea
+7. **"On now" filter** (small). Status: idea
    - Helps: someone hungry right now.
    - Why: deals already store days and start and end times, but the feed can only filter by day and meal. One tap would show deals running at this moment. Needs care with deals that run past midnight, have no end time, or have no times at all.
 
-9. **Honest feed messages when nothing shows** (small). Status: idea
+8. **Honest feed messages when nothing shows** (small). Status: idea
    - Helps: someone who searched or filtered and got no results, or whose connection dropped.
    - Why: in both cases the feed says "No deals yet" and invites them to post the first one. After a search or filter, say nothing matches and offer a "Clear filters" button. After a failed load (`fetchDeals` ignores the error), say so and offer "Try again". Search could also look at the description and not only the title and restaurant.
 
-10. **Suggest restaurants already on the site** (small). Status: idea
+9. **Suggest restaurants already on the site** (small). Status: idea
    - Helps: anyone posting a second deal for a place, and people searching for it.
    - Why: name and address are typed from scratch every time, so one place can end up spelled several ways or without a pin. Suggest known names while typing and fill in the address when one is picked.
 
-11. **Load the map only when it is opened** (small, speed). Status: idea
+10. **Load the map only when it is opened** (small, speed). Status: idea
    - Helps: people opening the feed on a slow phone connection.
    - Why: `App.jsx` imports `MapView` up front, so everyone downloads the Leaflet map code even if they never open the map. Load it on demand, with a short loading message and a retry if that download fails.
 
-12. **Make the map follow the feed's filters** (small). Status: idea
+11. **Make the map follow the feed's filters** (small). Status: idea
    - Helps: someone looking for a nearby lunch deal today.
    - Why: the map is given every deal, so the meal, day and search choices made in the feed are ignored there. Show the active filters on the map too, so nobody wonders where the other pins went.
 
-13. **"Nearest first" option in the feed** (medium). Status: idea
+12. **"Nearest first" option in the feed** (medium). Status: idea
    - Helps: someone on foot deciding between deals, without switching to the map and tapping pins.
    - Why: deals with an address already store a position, but only the map uses it. Ask for location only when the option is tapped, show the distance on each card, and list deals with no position last. The location stays on the phone. Check the privacy policy wording first.
 
-14. **Tell the poster when an address can't be placed on the map** (small). Status: idea
+13. **Tell the poster when an address can't be placed on the map** (small). Status: idea
    - Helps: people posting a deal, and people using the map.
    - Why: when the lookup finds nothing, the deal posts without a pin and nobody is told. An address typed without a town can also match a street somewhere else, because the first result is always used. Say when no pin was found, and show the matched place so the poster can correct it.
 
-15. **Fix the outdated "Tracked locally on this device" note** (small, copy). Status: idea
+14. **Fix the outdated "Tracked locally on this device" note** (small, copy). Status: idea
    - Helps: anyone checking their liked deals on the profile page.
    - Why: votes have been stored with the account since July, so the note is wrong. Good candidate for a direct fix.
 
-16. **Make the form and feed work with a screen reader and keyboard** (small to medium). Status: idea
+15. **Make the form and feed work with a screen reader and keyboard** (small to medium). Status: idea
    - Helps: people who use a screen reader or a keyboard, and anyone who taps a field's label.
    - Why: no label in the app is linked to its box, and day circles, the save star, the photo picker and the feed cards are plain elements that a keyboard can't reach. Start with the post form. Good candidate for direct fixes, one screen at a time.
+
+16. **Run lint, tests and the build on every pull request** (small). Status: idea
+   - Helps: Al when approving, and the safety of every later change.
+   - Why: the agent can't install packages, so lint has not run on any of its changes, and nothing runs the tests automatically. A small GitHub Actions workflow would do all three and show a tick on each pull request. If lint already has errors on master, report them first rather than failing every pull request.
 
 17. **Move the date, time and filter helpers out of `App.jsx` and test them** (medium). Status: idea
    - Helps: whoever changes the code, and the safety of every later change.
@@ -83,6 +83,7 @@ Waiting on Al: **Show which days a deal runs on its feed card** (yes or no on th
 
 ## Done
 
+- 2026-12-30: Deals with blank fields no longer crash the page or the search (#14)
 - 2026-12-28: "50% off" no longer turns into "$50% off" (#12)
 - 2026-12-27: Activity badges (#10)
 - 2026-12-27: One tap, one post, and say what's missing (#11)
