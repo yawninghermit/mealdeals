@@ -1,5 +1,15 @@
 # Dev Log
 
+## 2026-12-31 — Deals open at the top, and Back returns to your place in the feed
+
+All screens share one scrolling page, and changing screen left it wherever it was. A deal tapped far down the feed opened partway down, often at the comments, and "Back to deals" then landed somewhere else in the feed. "+ Post" and the footer links had the same problem.
+
+**Changed** (`src/App.jsx`): every screen now opens at the top. Going from a deal back to the feed returns to where you were, through "Back to deals", the logo or the browser's Back button. The browser's own scroll memory is switched off, because it can put back the wrong position.
+
+**Checked:** bundled `App.jsx` before and after with a standalone esbuild and a fake database, then measured the scroll position in headless Chromium at phone size for each of those routes, plus a shared link, editing a deal, reloading, and voting on a deal. The existing 22 price tests pass.
+
+**Not checked:** Safari on iPhone, `npm ci` and `npm run lint` (packages could not be installed; a few core ESLint rules showed no new errors), and the live database. The project build ran only on Vercel.
+
 ## 2026-12-30 — A deal with blank fields no longer takes down the page
 
 Opening a deal with no days or no extras saved crashed the whole app, including from a shared link. One deal with no restaurant name did the same to the feed as soon as anyone typed in the search box.
