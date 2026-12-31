@@ -1,4 +1,4 @@
-import { Fragment, useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useLayoutEffect, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
 import MapView from "./MapView";
 import { BadgeShelf, BadgeToast, TopBadges } from "./Badges";
@@ -190,6 +190,9 @@ export default function App() {
 
   const [shareCopied, setShareCopied] = useState(false);
 
+  const lastScreen = useRef(null);
+  const feedScroll = useRef(0); // how far down the feed was before a deal was opened
+
   // Account deletion state
   const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -301,6 +304,21 @@ export default function App() {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  // All screens share one scrolling page, so each one starts at the top, except the feed
+  // after a deal, which goes back to where it was. A layout effect runs before the new
+  // screen is painted, so it never shows at the wrong position first.
+  useLayoutEffect(() => {
+    // Otherwise the browser's Back button puts back its own, wrong, position.
+    window.history.scrollRestoration = "manual";
+    const backToFeed = screen === "home" && lastScreen.current === "deal";
+    lastScreen.current = screen;
+    window.scrollTo(0, backToFeed ? feedScroll.current : 0);
+    if (screen !== "home") return;
+    const remember = () => { feedScroll.current = window.scrollY; };
+    window.addEventListener("scroll", remember, { passive: true });
+    return () => window.removeEventListener("scroll", remember);
+  }, [screen, selectedDeal]);
 
   // Keep the URL's ?deal= param in sync with the deal screen, so deal links are shareable.
   useEffect(() => {
