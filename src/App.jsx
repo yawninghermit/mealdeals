@@ -962,7 +962,7 @@ export default function App() {
 
   const styles = {
     root: { fontFamily: "'DM Sans', sans-serif", background: "var(--bg)", minHeight: "100vh", color: "var(--text)" },
-    nav: { display: "flex", alignItems: "center", gap: isMobile ? 6 : 12, padding: isMobile ? "12px 12px" : "14px 20px", borderBottom: "1px solid var(--border)", background: "var(--surface)", position: "sticky", top: 0, zIndex: 10 },
+    nav: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: isMobile ? 6 : 12, padding: isMobile ? "12px 12px" : "14px 20px", borderBottom: "1px solid var(--border)", background: "var(--surface)", position: "sticky", top: 0, zIndex: 10 },
     logo: { fontSize: isMobile ? 17 : 20, fontWeight: 700, color: "var(--accent)", letterSpacing: "-0.5px", cursor: "pointer" },
     navRight: { marginLeft: "auto", display: "flex", gap: isMobile ? 6 : 8, alignItems: "center" },
     navBtn: { padding: isMobile ? "8px 10px" : "7px 14px", borderRadius: 20, border: "1px solid var(--border)", fontSize: isMobile ? 12 : 13, background: "transparent", color: "var(--text-muted)", cursor: "pointer", fontFamily: "inherit" },
@@ -978,7 +978,8 @@ export default function App() {
     voteBtnUp: { width: isMobile ? 40 : 30, height: isMobile ? 40 : 30, borderRadius: 8, border: "1px solid var(--accent)", background: "var(--accent-light)", cursor: "pointer", fontSize: isMobile ? 16 : 13, color: "var(--accent-dark)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "inherit" },
     voteBtnDown: { width: isMobile ? 40 : 30, height: isMobile ? 40 : 30, borderRadius: 8, border: "1px solid #e24b4a", background: "#fcebeb", cursor: "pointer", fontSize: isMobile ? 16 : 13, color: "#a32d2d", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "inherit" },
     voteCount: { fontSize: 15, fontWeight: 700, color: "var(--text)" },
-    dealBody: { flex: 1 },
+    // Lets a long web address break onto the next line instead of widening the page.
+    dealBody: { flex: 1, minWidth: 0, overflowWrap: "anywhere" },
     titleRow: { display: "flex", alignItems: "flex-start", gap: 8, flexWrap: "wrap", marginBottom: 4 },
     dealTitle: { fontSize: 15, fontWeight: 700, color: "var(--text)", lineHeight: 1.3 },
     dealWhere: { fontSize: 12, color: "var(--accent-dark)", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 2 },
@@ -1005,9 +1006,9 @@ export default function App() {
     commentBody: { flex: 1, background: "var(--surface-2)", borderRadius: 10, padding: "8px 12px" },
     commentUser: { fontSize: 12, fontWeight: 700, color: "var(--text)" },
     commentTime: { fontSize: 11, color: "var(--text-faint)", marginLeft: 6 },
-    commentText: { fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5, marginTop: 3 },
+    commentText: { overflowWrap: "anywhere", fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5, marginTop: 3 },
     inputRow: { display: "flex", gap: 8, marginTop: 10 },
-    input: { flex: 1, padding: "8px 12px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", fontSize: isMobile ? 16 : 13, fontFamily: "inherit", outline: "none" },
+    input: { flex: 1, minWidth: 0, padding: "8px 12px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--text)", fontSize: isMobile ? 16 : 13, fontFamily: "inherit", outline: "none" },
     btn: { padding: "8px 16px", borderRadius: 10, border: "1px solid var(--border)", background: "var(--surface-2)", fontSize: 13, color: "var(--text-muted)", cursor: "pointer", fontFamily: "inherit" },
     btnPrimary: { padding: "10px 20px", borderRadius: 10, border: "none", background: "var(--accent)", fontSize: 14, color: "#fff", cursor: "pointer", fontFamily: "inherit", fontWeight: 700 },
     searchBar: { display: "flex", alignItems: "center", gap: 10, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: 12, padding: "10px 16px", marginBottom: 16 },
@@ -1185,7 +1186,7 @@ export default function App() {
                   {isMobile ? "🚩" : "🚩 Reports"}{pendingReportCount > 0 && <span style={{ marginLeft: 6, background: "#e24b4a", color: "#fff", borderRadius: 10, padding: "1px 6px", fontSize: 11, fontWeight: 700 }}>{pendingReportCount}</span>}
                 </button>
               )}
-              {role === "moderator" && <span style={{ fontSize: 11, fontWeight: 700, color: "#fff", background: "var(--accent)", borderRadius: 20, padding: "2px 8px" }}>MOD</span>}
+              {role === "moderator" && !isMobile && <span style={{ fontSize: 11, fontWeight: 700, color: "#fff", background: "var(--accent)", borderRadius: 20, padding: "2px 8px" }}>MOD</span>}
               <button style={styles.navBtn} onClick={() => supabase.auth.signOut()}>{isMobile ? "Out" : "Log out"}</button>
             </>
           ) : (
@@ -1515,9 +1516,9 @@ export default function App() {
       )}
       {screen === "deal" && openDeal && (
         <div style={styles.page}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <button style={styles.backBtn} onClick={() => setScreen("home")}>← Back to deals</button>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+            <button style={{ ...styles.backBtn, marginBottom: 0 }} onClick={() => setScreen("home")}>← Back to deals</button>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
               {openDeal?.expiredAt && (
                 <span style={styles.expiredBadge}>🚩 Expired {new Date(openDeal.expiredAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
               )}
@@ -1574,7 +1575,7 @@ export default function App() {
                 </div>
                 <div style={{ fontSize: 15, color: "var(--text)", marginBottom: 12, lineHeight: 1.6 }}>{openDeal.description}</div>
                 {openDeal.days.length > 0 && (
-                  <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: isMobile ? 4 : 6, marginTop: 10 }}>
                     {DAYS_SHORT.map(d => (
                       <div key={d} style={{ width: 30, height: 30, borderRadius: "50%", fontSize: 11, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center",
                         background: openDeal.days.includes(d) ? "var(--accent-light)" : "var(--surface-2)",
