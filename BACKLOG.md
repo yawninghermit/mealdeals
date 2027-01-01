@@ -9,21 +9,21 @@ Waiting on Al: nothing right now.
 
 ## Open
 
-1. **Fit the deal page buttons on a phone** (small, bug). Status: idea
-   - Helps: people managing a deal they posted, and moderators.
-   - Why: Back, Share, Mark expired, Edit and Delete sit in one row that can't wrap. On an expired deal the page becomes 498 px wide on a 390 px phone, so it scrolls sideways (measured 2026-12-31). Let the row wrap, or move the owner's buttons below the deal. Good candidate for a direct fix.
-
-2. **Don't leave a blank page after logging out from the profile** (small, bug). Status: idea
+1. **Don't leave a blank page after logging out from the profile** (small, bug). Status: idea
    - Helps: anyone who logs out, or whose login ends, while on the profile or reports page.
    - Why: those pages only draw for a logged-in user and nothing replaces them, so only the top bar and footer remain (seen in the code 2026-12-31, not yet reproduced). Go to the feed instead. It is close to login, so it goes to Al as a pull request.
 
-3. **Clear a half-typed comment when opening another deal** (small, bug). Status: idea
+2. **Clear a half-typed comment when opening another deal** (small, bug). Status: idea
    - Helps: people who comment.
    - Why: all deals share one comment box, so text typed on one deal is still there on the next and can be posted on the wrong one (seen in the code 2026-12-31, not yet reproduced). Good candidate for a direct fix.
 
-4. **Line up text on cards and the post form** (small, design). Status: idea
+3. **Line up text on cards and the post form** (small, design). Status: idea
    - Helps: anyone scanning the feed or posting a deal on a phone.
    - Why: the page centres text by default (`index.css`), so on cards the restaurant name and description float in the middle while the title starts at the left. The post form's headings and labels are centred above left-aligned boxes too (seen 2026-12-30). Left-align both and check the deal page. Good candidate for a direct fix.
+
+4. **Tidy the date and the "Still here?" box on the deal page** (small, polish). Status: idea
+   - Helps: people on a phone deciding whether a deal is still good.
+   - Why: once a deal is over a week old the page prints its date twice ("Posted December 23, 2026 · Dec 23, 2026"). The "Still here?" box also squeezes its text into a narrow column beside the button on a phone (both seen 2027-01-01). Show the date once, and give the text the full width with the button below. Good candidate for a direct fix.
 
 5. **Offer to share the deal right after posting it** (small). Status: idea
    - Helps: the person who just posted, and the friends they would send it to.
@@ -87,6 +87,7 @@ Waiting on Al: nothing right now.
 
 ## Done
 
+- 2027-01-01: Screens fit the width of a phone: deal page buttons, moderator top bar, long web addresses (#16)
 - 2026-12-31: Feed cards show which days a deal runs (#13)
 - 2026-12-31: Screens open at the top, and Back returns to your place in the feed (#15)
 - 2026-12-30: Deals with blank fields no longer crash the page or the search (#14)
