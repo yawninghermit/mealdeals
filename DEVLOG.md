@@ -1,5 +1,15 @@
 # Dev Log
 
+## 2027-01-01 — Screens fit the width of a phone
+
+On a phone, the deal page could scroll sideways, with buttons cut off at the edge. An expired deal was 498 px wide for its poster on a 390 px screen. Moderators had it on every screen, because the top bar needed 432 px. A long web address in a description or comment, and the day circles on very small phones, did the same.
+
+**Changed** (`src/App.jsx`, layout only): the deal page buttons and the top bar wrap onto a second line when they run out of room, long addresses break across lines, and the day circles sit a little closer together on phones. Moderators no longer see the "MOD" label on a phone; the 🚩 button already shows it, and the label stays on larger screens.
+
+**Checked:** bundled `App.jsx` before and after with a standalone esbuild and a fake database, then measured the page width in headless Chromium at 320, 360, 390, 430, 700 and 1280 px, as a visitor, a member, the poster and a moderator. It was too wide in many of those before and in none after. The computer layout looks the same. Mark active, Mark expired and Edit still respond. The existing price and day tests pass.
+
+**Not checked:** Safari on iPhone, the map screen, a moderator's top bar with a report count showing, `npm ci` and `npm run lint` (packages could not be installed), and the live database. The project build ran only on Vercel.
+
 ## 2026-12-31 — Deals open at the top, and Back returns to your place in the feed
 
 All screens share one scrolling page, and changing screen left it wherever it was. A deal tapped far down the feed opened partway down, often at the comments, and "Back to deals" then landed somewhere else in the feed. "+ Post" and the footer links had the same problem.
