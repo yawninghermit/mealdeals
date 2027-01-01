@@ -20,6 +20,16 @@ Opening a deal with no days or no extras saved crashed the whole app, including 
 
 **Not checked:** `npm ci` and `npm run lint` (packages could not be installed), and whether any live deal has these blanks. The project build ran only on Vercel.
 
+## 2026-12-29 — Feed cards show which days a deal runs
+
+The card showed the hours but not the days, so with the feed on "All days" a Tuesday-only deal looked the same as a daily one until you opened it.
+
+**Changed** (`src/days.js`, `src/App.jsx`): cards now show the days next to the hours, shortened where possible ("Tue", "Mon–Fri", "Every day"). Days are green when the deal runs today, with "Today" added unless it runs every day. Expired deals are never marked as today, and deals saved without days show nothing. "Today" is the calendar day on the viewer's device, the same as the feed's day filter, so a deal that runs past midnight stops saying "Today" at midnight.
+
+**Checked:** 11 new tests (`node --test`), 33 in total. Also bundled `App.jsx` before and after with a standalone esbuild and a fake database, then compared the feed in headless Chromium at 320, 390 and 1000 pixels wide, on a Tuesday and a Saturday. The day filter and the day circles on the deal page still work.
+
+**Not checked:** `npm run lint` and a local `npm run build` (packages could not be installed), and the live database. The project build ran only on Vercel.
+
 ## 2026-12-28 — "50% off" no longer turns into "$50% off"
 
 The deal price box suggested "50% off" as an example but put "$" in front of anything typed, so percent-off and 2-for-1 deals were saved with a price that made no sense.
