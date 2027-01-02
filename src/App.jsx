@@ -145,7 +145,9 @@ export default function App() {
   const [savedDealIds, setSavedDealIds] = useState(new Set());
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [newComment, setNewComment] = useState("");
+  const [commentDrafts, setCommentDrafts] = useState({}); // unsent comment text, by deal id
+  const [savingComment, setSavingComment] = useState(false);
+  const savingCommentRef = useRef(false); // state updates too late to stop a quick second tap
   const [commentError, setCommentError] = useState("");
   const [replyingTo, setReplyingTo] = useState(null);
   const [replyText, setReplyText] = useState("");
@@ -680,9 +682,20 @@ export default function App() {
 
   const handleComment = async (dealId, parentId = null) => {
     if (!user) { setAuthModal("login"); return; }
-    const text = parentId ? replyText.trim() : newComment.trim();
-    if (!text) return;
+    const text = (parentId ? replyText : commentDrafts[dealId] || "").trim();
+    if (!text || savingCommentRef.current) return;
     setCommentError("");
+    savingCommentRef.current = true;
+    setSavingComment(true);
+    try {
+      await saveComment(dealId, parentId, text);
+    } finally {
+      savingCommentRef.current = false;
+      setSavingComment(false);
+    }
+  };
+
+  const saveComment = async (dealId, parentId, text) => {
     const { data, error } = await supabase
       .from("comments")
       .insert({ deal_id: dealId, username: profile?.display_name || username(user), text, user_id: user.id, parent_id: parentId })
@@ -694,7 +707,9 @@ export default function App() {
       return;
     }
     if (data) {
-      if (parentId) { setReplyText(""); setReplyingTo(null); } else setNewComment("");
+      // Clear only what was sent: on a slow connection they may be typing something else by now.
+      if (parentId) setReplyingTo(prev => prev === parentId ? null : prev);
+      else setCommentDrafts(prev => prev[dealId]?.trim() === text ? { ...prev, [dealId]: "" } : prev);
       setDeals(prev => prev.map(d =>
         d.id === dealId ? { ...d, comments: [...d.comments, { ...data, user: data.username, votes: 0 }] } : d
       ));
@@ -1645,15 +1660,17 @@ export default function App() {
                 <CommentNode key={node.id} node={node} dealId={openDeal.id}
                   user={user} role={role} profilesById={profilesById}
                   replyingTo={replyingTo} setReplyingTo={setReplyingTo}
-                  replyText={replyText} setReplyText={setReplyText}
+                  replyText={replyText} setReplyText={setReplyText} saving={savingComment}
                   onComment={handleComment} onDelete={handleDeleteComment} onReport={openReport} styles={styles} />
               ))}
               {user ? (
                 <>
                   <div style={styles.inputRow}>
-                    <input style={styles.input} placeholder="Share your experience..." value={newComment} onChange={e => setNewComment(e.target.value)}
+                    <input style={styles.input} placeholder="Share your experience..." value={commentDrafts[openDeal.id] || ""}
+                      onChange={e => { const text = e.target.value; setCommentDrafts(prev => ({ ...prev, [openDeal.id]: text })); }}
                       onKeyDown={e => e.key === "Enter" && handleComment(openDeal.id)} />
-                    <button style={styles.btnPrimary} onClick={() => handleComment(openDeal.id)}>Post</button>
+                    <button style={{ ...styles.btnPrimary, opacity: savingComment ? 0.6 : 1 }} disabled={savingComment}
+                      onClick={() => handleComment(openDeal.id)}>{savingComment ? "Posting..." : "Post"}</button>
                   </div>
                   {commentError && <div style={{ fontSize: 12, color: "#e24b4a", marginTop: 6 }}>{commentError}</div>}
                 </>
@@ -2313,7 +2330,7 @@ function ResetPasswordModal({ onClose }) {
   );
 }
 
-function CommentNode({ node, dealId, user, role, profilesById, replyingTo, setReplyingTo, replyText, setReplyText, onComment, onDelete, onReport, styles }) {
+function CommentNode({ node, dealId, user, role, profilesById, replyingTo, setReplyingTo, replyText, setReplyText, saving, onComment, onDelete, onReport, styles }) {
   const authorName = nameFor(node.user_id, profilesById, node.user);
   const authorAvatar = profilesById?.[node.user_id]?.avatar_url;
   const [collapsed, setCollapsed] = useState(false);
@@ -2393,7 +2410,8 @@ function CommentNode({ node, dealId, user, role, profilesById, replyingTo, setRe
                 />
                 <div style={{ display: "flex", gap: 8 }}>
                   <button style={{ ...styles.btn, fontSize: 12, padding: "6px 12px" }} onClick={() => { setReplyingTo(null); setReplyText(""); }}>Cancel</button>
-                  <button style={{ ...styles.btnPrimary, fontSize: 12, padding: "6px 14px" }} onClick={() => onComment(dealId, node.id)}>Reply</button>
+                  <button style={{ ...styles.btnPrimary, fontSize: 12, padding: "6px 14px", opacity: saving ? 0.6 : 1 }} disabled={saving}
+                    onClick={() => onComment(dealId, node.id)}>{saving ? "Posting..." : "Reply"}</button>
                 </div>
               </div>
             )}
@@ -2402,7 +2420,7 @@ function CommentNode({ node, dealId, user, role, profilesById, replyingTo, setRe
             {node.replies.map(r => (
               <CommentNode key={r.id} node={r} dealId={dealId} user={user} role={role} profilesById={profilesById}
                 replyingTo={replyingTo} setReplyingTo={setReplyingTo}
-                replyText={replyText} setReplyText={setReplyText}
+                replyText={replyText} setReplyText={setReplyText} saving={saving}
                 onComment={onComment} onDelete={onDelete} onReport={onReport} styles={styles} />
             ))}
           </>
