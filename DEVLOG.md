@@ -1,5 +1,15 @@
 # Dev Log
 
+## 2027-01-02 — Comments stay with their deal and post once
+
+Every deal shared one comment box, so text typed on one deal was still there on the next and could be posted on the wrong one. "Post" and "Reply" also stayed active while saving, so quick taps posted the same comment several times.
+
+**Changed** (`src/App.jsx`): each deal keeps its own unsent comment until the page is reloaded, so going back to a deal still finds it. The button locks from the first tap and shows "Posting..." until the save ends. A slow save no longer clears something typed in the meantime.
+
+**Checked:** bundled `App.jsx` before and after with a standalone esbuild and a fake database, then tried it in headless Chromium at phone size. Three quick taps posted three comments before and one after; the same for the Enter key and for replies. Also checked: switching deals, a failed save and retry, leaving during a slow save, and the logged-out view. The existing 33 tests pass.
+
+**Not checked:** Safari on iPhone, `npm ci` and `npm run lint` (packages could not be installed), and the live database. The project build ran only on Vercel.
+
 ## 2027-01-01 — Screens fit the width of a phone
 
 On a phone, the deal page could scroll sideways, with buttons cut off at the edge. An expired deal was 498 px wide for its poster on a 390 px screen. Moderators had it on every screen, because the top bar needed 432 px. A long web address in a description or comment, and the day circles on very small phones, did the same.
