@@ -13,45 +13,45 @@ Waiting on Al: nothing right now.
    - Helps: anyone who logs out, or whose login ends, while on the profile or reports page.
    - Why: those pages only draw for a logged-in user and nothing replaces them, so only the top bar and footer remain (seen in the code 2026-12-31, not yet reproduced). Go to the feed instead. It is close to login, so it goes to Al as a pull request.
 
-2. **Clear a half-typed comment when opening another deal** (small, bug). Status: idea
-   - Helps: people who comment.
-   - Why: all deals share one comment box, so text typed on one deal is still there on the next and can be posted on the wrong one (seen in the code 2026-12-31, not yet reproduced). Good candidate for a direct fix.
-
-3. **Line up text on cards and the post form** (small, design). Status: idea
+2. **Line up text on cards and the post form** (small, design). Status: idea
    - Helps: anyone scanning the feed or posting a deal on a phone.
    - Why: the page centres text by default (`index.css`), so on cards the restaurant name and description float in the middle while the title starts at the left. The post form's headings and labels are centred above left-aligned boxes too (seen 2026-12-30). Left-align both and check the deal page. Good candidate for a direct fix.
 
-4. **Tidy the date and the "Still here?" box on the deal page** (small, polish). Status: idea
+3. **Tidy the date and the "Still here?" box on the deal page** (small, polish). Status: idea
    - Helps: people on a phone deciding whether a deal is still good.
    - Why: once a deal is over a week old the page prints its date twice ("Posted December 23, 2026 · Dec 23, 2026"). The "Still here?" box also squeezes its text into a narrow column beside the button on a phone (both seen 2027-01-01). Show the date once, and give the text the full width with the button below. Good candidate for a direct fix.
 
-5. **Offer to share the deal right after posting it** (small). Status: idea
+4. **Offer to share the deal right after posting it** (small). Status: idea
    - Helps: the person who just posted, and the friends they would send it to.
    - Why: after posting, the app returns to the feed. The Share button only exists on the deal page, so the poster has to find their deal and open it first. Take them to their new deal, with a "Share it" prompt at the top.
 
-6. **Don't lose a half-written deal on reload** (small). Status: idea
+5. **Don't lose a half-written deal on reload** (small). Status: idea
    - Helps: anyone posting from a phone.
    - Why: the form lives only in memory, so a refresh, or the phone closing the tab while the camera is open, wipes it. Keep the text (not the photos) in the browser until the deal is posted or cancelled. Check the privacy policy wording first, since it describes what is stored on the device.
 
-7. **Shrink deal photos before upload** (small, speed). Status: idea
+6. **Shrink deal photos before upload** (small, speed). Status: idea
    - Helps: people browsing on mobile data, and people posting on a weak signal.
    - Why: deal photos upload at full size (up to 8 MB each, 5 per deal) and the feed loads that same file into a phone-width card. Profile pictures are already resized in the browser (`downscaleAvatar`), so the same helper can be reused.
 
-8. **"On now" filter** (small). Status: idea
+7. **"On now" filter** (small). Status: idea
    - Helps: someone hungry right now.
    - Why: deals already store days and start and end times, but the feed can only filter by day and meal. One tap would show deals running at this moment. Needs care with deals that run past midnight, have no end time, or have no times at all.
 
-9. **Honest feed messages when nothing shows** (small). Status: idea
+8. **Honest feed messages when nothing shows** (small). Status: idea
    - Helps: someone who searched or filtered and got no results, or whose connection dropped.
    - Why: in both cases the feed says "No deals yet" and invites them to post the first one. After a search or filter, say nothing matches and offer a "Clear filters" button. After a failed load (`fetchDeals` ignores the error), say so and offer "Try again". Search could also look at the description and not only the title and restaurant.
 
-10. **Suggest restaurants already on the site** (small). Status: idea
+9. **Suggest restaurants already on the site** (small). Status: idea
    - Helps: anyone posting a second deal for a place, and people searching for it.
    - Why: name and address are typed from scratch every time, so one place can end up spelled several ways or without a pin. Suggest known names while typing and fill in the address when one is picked.
 
-11. **Load the map only when it is opened** (small, speed). Status: idea
+10. **Load the map only when it is opened** (small, speed). Status: idea
    - Helps: people opening the feed on a slow phone connection.
    - Why: `App.jsx` imports `MapView` up front, so everyone downloads the Leaflet map code even if they never open the map. Load it on demand, with a short loading message and a retry if that download fails.
+
+11. **Don't open the map on an empty area** (small). Status: idea
+   - Helps: someone outside State College, such as a student at home on break, or a friend who was sent a link.
+   - Why: once location is allowed, the map jumps to the visitor at street level, so if no deal is nearby it shows no pins and no hint where they are (seen in the code 2027-01-02, not yet reproduced). When nothing is close, show the area with the deals instead, and add a "Near me" button.
 
 12. **Make the map follow the feed's filters** (small). Status: idea
    - Helps: someone looking for a nearby lunch deal today.
@@ -87,6 +87,7 @@ Waiting on Al: nothing right now.
 
 ## Done
 
+- 2027-01-02: Comments stay with their deal and post once (#17)
 - 2027-01-01: Screens fit the width of a phone: deal page buttons, moderator top bar, long web addresses (#16)
 - 2026-12-31: Feed cards show which days a deal runs (#13)
 - 2026-12-31: Screens open at the top, and Back returns to your place in the feed (#15)
